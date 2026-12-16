@@ -29,12 +29,6 @@
   .titre{background:var(--blanc);border-radius:14px;padding:10px 14px;box-shadow:var(--ombre);pointer-events:auto;max-width:300px}
   .titre h1{margin:0;font-size:16px;line-height:1.2}
   .titre p{margin:3px 0 0;font-size:12.5px;opacity:.75}
-  .chips{display:flex;gap:6px;overflow-x:auto;pointer-events:auto;padding:2px 2px 8px;scrollbar-width:none;flex:1;min-width:0}
-  .chips::-webkit-scrollbar{display:none}
-  .chip{flex:none;border:0;border-radius:999px;padding:8px 13px;font:600 13px/1 inherit;font-family:inherit;background:var(--blanc);color:var(--nuit);box-shadow:var(--ombre);cursor:pointer;transition:background .15s,transform .15s}
-  .chip:hover{background:var(--jaune)}
-  .chip.actif{background:var(--nuit);color:var(--blanc)}
-  .chip:active{transform:scale(.96)}
 
   /* Commandes */
   .cmd{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;z-index:5}
@@ -59,7 +53,6 @@
     .top{flex-direction:column;gap:8px}
     .titre{max-width:none;padding:8px 12px}
     .titre p{display:none}
-    .chips{width:100%;flex:none}
     .mini{width:84px}
     .aide{font-size:12px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 52px)}
     .cmd{flex-direction:row;gap:6px}
@@ -83,7 +76,6 @@
     <h1>Le Doubs, la carte aux Doubs trésors</h1>
     <p>Zoomez pour découvrir tous les détails</p>
   </div>
-  <nav class="chips" id="chips" aria-label="Aller vers un territoire"></nav>
 </div>
 
 <div class="mini" id="mini" title="Cliquer pour se déplacer">
@@ -115,17 +107,6 @@
   const zv     = document.getElementById('zv');
   const aide   = document.getElementById('aide');
 
-  // Points d'intérêt : centre (x, y) et largeur de vue souhaitée, en unités de carte
-  const LIEUX = [
-    {nom:'Grand Besançon',       x:470,  y:1250, l:820},
-    {nom:'Doubs central',        x:1140, y:1060, l:760},
-    {nom:'Pays de Montbéliard',  x:1640, y:640,  l:760},
-    {nom:'Pays horloger',        x:1580, y:1290, l:820},
-    {nom:'Loue-Lison',           x:760,  y:1740, l:760},
-    {nom:'Haut-Doubs',           x:1150, y:2060, l:780},
-    {nom:'Métabief',             x:1180, y:2360, l:600},
-    {nom:'Petite Suisse',        x:1780, y:1880, l:800},
-  ];
 
   let s = 1, tx = 0, ty = 0, fitS = 1;
   const INIFRAME = window.self !== window.top;
@@ -159,7 +140,7 @@
   }
 
   function fit(){
-    const padTop = vw() < 640 ? 110 : 80;
+    const padTop = vw() < 640 ? 70 : 80;
     fitS = Math.min(vw() / W, (vh() - padTop - 20) / H);
     s = fitS; tx = (vw() - W * s) / 2; ty = padTop + (vh() - padTop - H * s) / 2 - 10;
   }
@@ -256,8 +237,7 @@
   document.getElementById('zin').onclick  = () => smoothZoom(1.8, ...c());
   document.getElementById('zout').onclick = () => smoothZoom(1/1.8, ...c());
   document.getElementById('reset').onclick = () => {
-    setActif(null);
-    const padTop = vw() < 640 ? 110 : 80, tyFit = padTop + (vh() - padTop - H * fitS) / 2 - 10;
+    const padTop = vw() < 640 ? 70 : 80, tyFit = padTop + (vh() - padTop - H * fitS) / 2 - 10;
     flyTo(fitS, W/2, (vh()/2 - tyFit) / fitS);
   };
   const fsBtn = document.getElementById('fs');
@@ -290,15 +270,6 @@
     flyTo(s, (e.clientX - r.left) * k, (e.clientY - r.top) * k, 400);
   });
 
-  // Puces territoires
-  const chips = document.getElementById('chips');
-  function setActif(b){ chips.querySelectorAll('.chip').forEach(x => x.classList.toggle('actif', x === b)); }
-  LIEUX.forEach(l => {
-    const b = document.createElement('button');
-    b.className = 'chip'; b.textContent = l.nom;
-    b.onclick = () => { setActif(b); flyTo(Math.min(vw() / l.l, MAX), l.x, l.y); hideHelp(); };
-    chips.appendChild(b);
-  });
 
   // Aide qui s'efface
   let helpGone = false;
